@@ -51,7 +51,7 @@ Linux and macOS are supported; 4 GB of RAM or more is recommended. Every agent r
 
 | Requirement | Used for |
 | --- | --- |
-| [agt](https://github.com/blacsheep/agt) ≥ 0.6.1 | Every agent, plus the chats, tasks and web console |
+| [agt](https://github.com/blacsheep/agt) ≥ 0.7.0 | Every agent, plus the chats, tasks and web console |
 | Python 3.10+ | The rules engine (standard library only) and the setup scripts |
 | [uv](https://docs.astral.sh/uv/) | Runs the voice and replay tools, fetching edge-tts, numpy and Pillow on demand |
 | ffmpeg | Joins the full game's audio and encodes the video |
@@ -119,7 +119,7 @@ The engine assigns the game id (the smallest unused one under `games/`: g001, g0
 > [!WARNING]
 > `setup-team.sh` sets tool approval to **allow automatically** (`permissions.mode: auto_allow`): a game makes several hundred engine calls and would stall if each waited for approval. Voice and replay run commands on this machine as your user, outside any sandbox, without asking first. Run it only where you trust the models you use, or inside a virtual machine or container.
 
-To approve calls instead, change "Native approval policy" in the web console under Settings → Tool approvals:
+To approve calls instead, change "Approve tool calls before agents make them?" in the web console under Settings → Common settings:
 
 - **Model review, doubtful calls to you** (`model_review`): a reviewer model allows or denies each call and hands you the ones it is unsure about. The reviewer is already the model you passed to `setup-team.sh`, so it works as soon as you switch; it costs one more model call per tool call.
 - **Manual** (`manual`): every call waits for you, so you stay with the game throughout; a request left for an hour cancels that run.

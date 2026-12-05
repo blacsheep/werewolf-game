@@ -51,7 +51,7 @@
 
 | 依赖 | 用途 |
 | --- | --- |
-| [agt](https://github.com/blacsheep/agt) ≥ 0.6.1 | 运行全部 agent，以及群聊、任务和 Web 控制台 |
+| [agt](https://github.com/blacsheep/agt) ≥ 0.7.0 | 运行全部 agent，以及群聊、任务和 Web 控制台 |
 | Python 3.10+ | 规则引擎（只用标准库）和 setup 脚本 |
 | [uv](https://docs.astral.sh/uv/) | 运行配音和回放工具，按需拉取 edge-tts、numpy、Pillow |
 | ffmpeg | 拼接整局音频，编码回放视频 |
@@ -119,7 +119,7 @@ scripts/console.sh &                 # 启动 Web 控制台，地址写在 recor
 > [!WARNING]
 > `setup-team.sh` 默认把工具审批设为**自动放行**（`permissions.mode: auto_allow`）：一局要调用几百次引擎工具，逐次审批会让对局停住。其中 voice 和 replay 会以你的用户身份在本机执行命令，不在沙箱里，也不会先问你。请只在信任所用模型的环境里运行，或者放进虚拟机、容器。
 
-不想全部放行的话，在 Web 控制台「运行设置」→「工具权限审批」里修改「Native 权限审核策略」：
+不想全部放行的话，在 Web 控制台「运行设置」的「常用设置」里修改「Agent 调用工具前要不要审批」：
 
 - **模型审核，异常转人工**（`model_review`）：审核模型逐次批准，拿不准的转给你。审核模型已设为你传给 `setup-team.sh` 的模型，切换即可用，代价是每次工具调用多一次模型调用。
 - **人工审批**（`manual`）：每次调用都等你批准，需要全程值守；超过 1 小时未处理的请求会取消这次执行。
