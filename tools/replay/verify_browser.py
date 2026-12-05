@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 from browser import Browser
 from build import ROOT, load_game, write
+from render import CAUSE
+
+PUBLIC_CAUSE = {'knife': '夜晚出局', 'poison': '夜晚出局', 'exile': '放逐', 'shot': '枪杀'}
 
 
 def verify(game):
@@ -39,10 +42,13 @@ def verify(game):
             assert observed['sheriff'] == ([e['state']['sheriff']] if e['state']['sheriff'] else [])
             assert observed['candidates'] == e['state']['candidates']
             assert observed['roles'] == [p['role'] if mode == 'god' or e['state']['winner'] else '身份未公开' for p in data['players']]
-            assert observed['models'] == [p['model_label'] if e['state']['winner'] else '' for p in data['players']]
+            assert observed['models'] == [p['model_label'] if mode == 'god' or e['state']['winner'] else '' for p in data['players']]
             assert observed['audio'] == ('public.mp3' if mode == 'player' else '../audio/full.mp3')
             assert observed['duration'] == data['public_duration' if mode == 'player' else 'duration']
             assert observed['subtitleFits'], ('字幕溢出', e['id'], mode)
+            # Night deaths keep their cause private in the player view.
+            names = CAUSE if mode == 'god' else PUBLIC_CAUSE
+            assert observed['causes'] == [names[e['state']['deaths'][p['id']]] if p['id'] in e['state']['deaths'] else '' for p in data['players']]
             if mode == 'player':
                 assert observed['channel'] == 'public'
             return observed

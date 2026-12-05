@@ -102,6 +102,7 @@ def load_game(game):
         if alive != state.alive:
             i = locate({'night_deaths', 'exiled'})
             changes.setdefault(i, {})['alive'] = sorted(state.alive)
+            changes[i]['deaths'] = {p: state.deaths.get(p, 'unknown') for p in engine.SEATS if p not in state.alive}
         if sheriff != state.sheriff:
             i = locate({'sheriff_elected', 'badge_lost'})
             changes.setdefault(i, {})['sheriff'] = state.sheriff
@@ -110,12 +111,13 @@ def load_game(game):
             changes.setdefault(i, {})['winner'] = state.winner
         alive, sheriff, winner = set(state.alive), state.sheriff, state.winner
     races = sheriff_races(engine, events)
-    current = {'alive': list(engine.SEATS), 'sheriff': None, 'winner': None}
+    current = {'alive': list(engine.SEATS), 'sheriff': None, 'winner': None, 'deaths': {}}
     result, public_time = [], 0
     for i, e in enumerate(entries):
         current = {**current, **changes.get(i, {})}
         row = {k: e[k] for k in ('id', 'start', 'end', 'speaker', 'speaker_name', 'channel', 'phase_label', 'text')}
         row['voice_end'] = e.get('voice_end', e['end'])
+        row['day'] = e['day']
         row['state'] = {**current, 'candidates': race_at(races, sources[e['id']]['at'])}
         if current['winner']:
             row['phase_label'] = f"第{e['day']}天 · 游戏结束"

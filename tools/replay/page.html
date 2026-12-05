@@ -4,71 +4,96 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 狼人杀 · 对局回放</title>
 <style>
-:root{color-scheme:dark;--ink:#f3efe6;--muted:#a9adbb;--faint:#6c7184;--wolf:#e5484d;--god:#f5b84a;--villager:#5b9cf5;--private:#a78bfa;--gold:#f5c451;
- --top:#090d1f;--bottom:#1b1840;--felt:rgba(34,40,74,.6);--line:#2c2f45;--card:rgba(8,10,20,.82);--accent:var(--gold)}
-body[data-time=day]{--top:#17130f;--bottom:#2a211a;--felt:rgba(60,47,34,.6);--line:#3a3029}
+:root{color-scheme:dark;--ink:#f6f2e8;--muted:#b4b8c6;--faint:#6f7489;--wolf:#ef5350;--god:#f6b93b;--villager:#5ba3f5;--private:#a78bfa;--gold:#f7c948;
+ --sky-top:#070b1d;--sky-mid:#141a3d;--sky-low:#2a2456;--ridge:#0b0f24;--house:#10152e;--window:#f7c94866;--card:rgba(10,13,28,.78);--card-line:rgba(255,255,255,.1);--speech:#fbf8f1;--speech-ink:#1d2030}
+body[data-time=day]{--sky-top:#6aa6d8;--sky-mid:#a9cbe6;--sky-low:#f1d9b0;--ridge:#5b7a4a;--house:#4a5d3c;--window:#fff3;--card:rgba(20,24,34,.72)}
 *{box-sizing:border-box}
-html{background:#090d1f}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(var(--top),var(--bottom)) fixed;transition:background .6s}
+html{background:#070b1d}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;
+ background:linear-gradient(180deg,var(--sky-top),var(--sky-mid) 55%,var(--sky-low)) fixed;transition:background .8s}
+/* Stars only at night; the village silhouette is drawn in the backdrop SVG below. */
+body[data-time=night]::before{content:"";position:fixed;inset:0 0 40% 0;pointer-events:none;opacity:.7;
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 22%,#fff,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 26%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 55% 33%,#fff,transparent),radial-gradient(1px 1px at 20% 38%,#fff,transparent)}
+.backdrop{position:fixed;left:0;bottom:0;width:100%;height:42vh;pointer-events:none;z-index:0}
+.backdrop .ridge{fill:var(--ridge);transition:fill .8s}.backdrop .house{fill:var(--house);transition:fill .8s}.backdrop .lit{fill:var(--window)}
 button,select,input{font:inherit;color:inherit}
-button,select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 16px;cursor:pointer}
-button:hover:not(:disabled),select:hover{border-color:rgba(255,255,255,.4)}
+button,select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 16px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:rgba(255,255,255,.45)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button:disabled{opacity:.35;cursor:default}
-.app{max-width:1280px;margin:auto;height:100vh;min-height:640px;padding:16px 40px 10px;display:grid;grid-template-rows:auto minmax(360px,1fr) auto auto auto;gap:10px}
-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}
-.brand{font-weight:700;font-size:24px;letter-spacing:1px;white-space:nowrap}.edition{font-size:12px;color:var(--muted);margin-left:12px;font-weight:400;letter-spacing:0}
-#phase{margin:0;font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px;white-space:nowrap}
-#phase::before{content:"";width:20px;height:20px;border-radius:50%;background:#ffcf6b;box-shadow:0 0 12px #ffcf6b88}
+.app{position:relative;z-index:1;max-width:1360px;margin:auto;height:100vh;min-height:680px;padding:12px 28px 10px;display:grid;grid-template-rows:auto auto minmax(420px,1fr) auto auto;gap:10px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{font-weight:800;font-size:24px;letter-spacing:1px;white-space:nowrap;text-shadow:0 2px 12px #0008}.edition{font-size:12px;color:var(--muted);margin-left:12px;font-weight:400;letter-spacing:0}
+#phase{margin:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;white-space:nowrap;padding:6px 16px;border-radius:999px;background:var(--card);border:1px solid var(--card-line)}
+#phase::before{content:"";width:18px;height:18px;border-radius:50%;background:#ffcf6b;box-shadow:0 0 12px #ffcf6b88}
 body[data-time=night] #phase::before{background:transparent;box-shadow:inset -6px -3px 0 0 #c9d1ff}
 .right{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
-.camps{display:flex;gap:6px}.camp{border:2px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
-.views{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}
+.camps{display:flex;gap:6px}.camp{border:2px solid currentColor;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--card)}
+.views{display:flex;background:var(--card);border-radius:999px;padding:3px;border:1px solid var(--card-line)}
 .views button{border:0;background:none;padding:5px 14px;font-size:13px}
 .views button[aria-pressed=true]{background:var(--ink);color:#141414;font-weight:700}
-#table{position:relative;width:100%;height:100%;min-height:360px}
-.felt{position:absolute;inset:14% 16%;border-radius:50%;background:var(--felt);border:1px solid rgba(255,255,255,.1);transition:background .6s}
-.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:46%}
-#perspective{font-size:12px;color:var(--muted);letter-spacing:2px}
-#speaker{font-size:38px;font-weight:700;margin:4px 0 8px;line-height:1.2}
+/* The game day by day: each segment is as long as that day is in this view; click to jump. */
+.days{display:flex;height:26px;border-radius:999px;overflow:hidden;background:var(--card);border:1px solid var(--card-line);position:relative}
+.days button{flex:var(--w) 1 0;border:0;border-radius:0;padding:0 6px;font-size:12px;color:var(--muted);background:none;border-right:1px solid var(--card-line);white-space:nowrap;overflow:hidden}
+.days button:last-of-type{border-right:0}.days button[aria-current=true]{color:var(--ink);font-weight:700;background:rgba(255,255,255,.08)}
+.days .marker{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 8px var(--gold);pointer-events:none}
+#table{position:relative;display:grid;grid-template-columns:minmax(250px,300px) 1fr minmax(250px,300px);gap:18px;min-height:0}
+.column{display:grid;grid-template-rows:repeat(6,1fr);gap:8px;min-height:0}
+/* A seat: number, model avatar, name and model, role, and how the round stands for them. */
+.seat{position:relative;display:grid;grid-template-columns:40px 48px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:var(--card);border:2px solid transparent;min-height:0;transition:transform .25s,border-color .25s,box-shadow .25s}
+.column.mirror .seat{grid-template-columns:auto 1fr 48px 40px;text-align:right}
+.column.mirror .seat > .num{order:4}.column.mirror .seat > .avatar{order:3}.column.mirror .seat > .who{order:2}.column.mirror .seat > .marks{order:1;justify-content:flex-start}
+.num{font-size:28px;font-weight:900;color:var(--c,#8b93a8);text-align:center;font-variant-numeric:tabular-nums}
+.avatar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff;background:var(--provider,#4b5170);position:relative}
+.who{min-width:0}.seat-name{font-size:14px;font-weight:700}.model{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;color:var(--c,var(--muted))}
+.marks{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mark{font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;line-height:18px;white-space:nowrap}
+.race{background:#1b1405;border:1.5px solid var(--gold);color:var(--gold)}
+.badge{background:var(--gold);color:#141414;border:1.5px solid #fff3}
+.cause{background:#3a1416;border:1.5px solid #b84a4e;color:#ffb3b3}
+.seat.active{border-color:var(--ink);transform:scale(1.04);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#8b93a8) 50%,transparent),0 0 28px 4px color-mix(in srgb,var(--c,#8b93a8) 55%,transparent);z-index:2}
+.seat.dead{opacity:.55;filter:grayscale(.85)}
+.seat.dead .avatar::after{content:"";position:absolute;inset:-3px;background:linear-gradient(135deg,transparent 46%,#d1484d 46% 54%,transparent 54%);border-radius:12px}
+/* The stage: who speaks, where, and what they say. */
+.stage{display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:0}
+.speaker-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#perspective{font-size:12px;color:var(--ink);opacity:.8;letter-spacing:2px;width:100%;text-align:center;text-shadow:0 1px 6px #000c}
+#speaker{font-size:34px;font-weight:900;line-height:1.2;text-shadow:0 2px 16px #000a}
 #summary{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.tag{border:2px solid var(--c,var(--muted));color:var(--c,var(--muted));border-radius:999px;padding:1px 11px;font-size:13px;font-weight:700}
+.tag{border:2px solid var(--c,var(--muted));color:var(--c,var(--muted));border-radius:999px;padding:1px 11px;font-size:13px;font-weight:700;background:var(--card)}
 .tag.solid{background:var(--c);color:#141414}
-.result{font-size:44px;font-weight:800;color:var(--c)}
-.seat{position:absolute;transform:translate(-50%,-50%);width:120px;text-align:center;line-height:1.3}
-.avatar{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;position:relative;border:3px solid var(--c,#8b93a8);background:rgba(10,12,24,.85);font-size:23px;font-weight:700}
-.seat.active .avatar{transform:scale(1.2);border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#8b93a8) 45%,transparent),0 0 34px 8px color-mix(in srgb,var(--c,#8b93a8) 60%,transparent)}
-.seat.dead .avatar{border-color:var(--faint);color:var(--faint);background:rgba(36,37,46,.9)}
-.seat.dead .avatar::after{content:"";position:absolute;width:62%;height:3px;background:#9a4044;transform:rotate(-45deg);border-radius:2px}
-.seat-name{font-size:13px;color:var(--muted)}
-.role{font-size:13px;font-weight:700;color:var(--c,var(--muted))}
-.seat.dead .role{color:var(--faint)}
-.model{font-size:11px;color:var(--muted)}
-.race{position:absolute;left:-22px;top:-8px;padding:0 6px;border-radius:999px;background:#141414;border:2px solid var(--gold);color:var(--gold);font-size:11px;font-weight:800;line-height:18px}
-.badge{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141414;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #141414}
-.caption{position:relative;background:var(--card);border-radius:16px;padding:12px 24px 14px 30px;height:150px;overflow:auto}
-.caption::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent);border-radius:16px 0 0 16px}
-.caption-meta{display:flex;gap:12px;align-items:baseline;font-size:14px;color:var(--muted);margin-bottom:6px}
-#captionSpeaker{color:var(--accent);font-weight:700;font-size:16px}
-#subtitle{font-size:21px;line-height:1.65;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.caption[data-speaker=narrator] #subtitle{color:#d6d9e4}
-.controls{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center}
+.result{font-size:44px;font-weight:900;color:var(--c);text-shadow:0 2px 18px #000a}
+.caption{position:relative;align-self:end;background:var(--speech);color:var(--speech-ink);border-radius:18px;padding:14px 22px 16px;max-height:100%;overflow:auto;box-shadow:0 12px 40px #0007;scrollbar-width:thin;scrollbar-color:#cfc8b8 transparent}
+.caption::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;background:var(--accent);border-radius:0 4px 4px 0}
+.caption-meta{display:flex;gap:10px;align-items:baseline;font-size:13px;color:#6b6f80;margin-bottom:4px}
+#captionSpeaker{color:var(--speech-ink);font-weight:800;font-size:15px}
+#subtitle{font-size:21px;line-height:1.7;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.caption[data-speaker=narrator]{background:#eef0f6}
+.controls{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--card-line);border-radius:999px;padding:6px 10px}
 .transport{display:flex;gap:6px}
 #play{min-width:76px;background:var(--ink);color:#141414;font-weight:700;border:0}
 #progress{width:100%;accent-color:var(--gold);cursor:pointer}
 #time{font:13px ui-monospace,monospace;color:var(--muted)}
-.notice{font-size:12px;color:var(--faint);text-align:center}#error{color:#ffb4a0}
-@media(max-width:760px){
- .app{height:auto;padding:12px 16px;grid-template-rows:auto 440px auto auto auto}
+.notice{font-size:12px;color:var(--muted);text-align:center;text-shadow:0 1px 6px #000}#error{color:#ffb4a0}
+@media(max-width:900px){
+ .app{height:auto;padding:10px 14px;grid-template-rows:auto auto auto auto auto}
  header{grid-template-columns:1fr;justify-items:start}.right{justify-content:flex-start}
- .seat{width:70px}.avatar{width:38px;height:38px;font-size:16px;border-width:2px}.seat-name{display:none}.role{font-size:11px}.model{font-size:9px}
- .felt{inset:12% 8%}.center{width:52%}#speaker{font-size:26px}.result{font-size:28px}
- .caption{height:auto;max-height:260px;padding-left:22px}#subtitle{font-size:17px}
- .controls{grid-template-columns:auto 1fr auto}#progress{grid-column:1/-1;grid-row:1}
+ #table{grid-template-columns:1fr 1fr}.stage{grid-column:1/-1;grid-row:1}
+ .seat{grid-template-columns:30px 36px 1fr;gap:6px}.column.mirror .seat{grid-template-columns:1fr 36px 30px}
+ .marks{grid-column:1/-1;justify-content:flex-start}.column.mirror .seat > .marks{grid-column:1/-1}
+ .avatar{width:34px;height:34px;font-size:15px}.num{font-size:20px}.model{display:none}
+ #speaker{font-size:24px}.result{font-size:28px}#subtitle{font-size:17px}
+ .controls{grid-template-columns:auto 1fr auto;border-radius:18px}#progress{grid-column:1/-1;grid-row:1}
 }
 </style>
 </head>
 <body data-time="night">
+<svg class="backdrop" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+ <path class="ridge" d="M0 260 C180 200 300 230 430 205 C560 180 640 240 780 220 C920 200 1040 160 1180 190 C1300 215 1380 200 1440 210 L1440 400 L0 400Z"/>
+ <g class="house"><path d="M120 300 l40-34 40 34 v60 h-80z"/><path d="M230 310 l30-26 30 26 v50 h-60z"/><path d="M1180 296 l44-38 44 38 v64 h-88z"/><path d="M1290 312 l28-24 28 24 v48 h-56z"/><path d="M690 268 l10-70 10 70z"/><path d="M660 300 l40-36 40 36 v60 h-80z"/></g>
+ <g class="lit"><rect x="150" y="318" width="12" height="12"/><rect x="250" y="326" width="10" height="10"/><rect x="1212" y="316" width="14" height="14"/><rect x="694" y="318" width="12" height="14"/></g>
+</svg>
 <main class="app">
 <header>
  <div class="brand">AI 狼人杀<span class="edition" id="edition"></span></div>
@@ -76,13 +101,19 @@ body[data-time=night] #phase::before{background:transparent;box-shadow:inset -6p
  <div class="right"><div class="camps" id="camps" aria-label="各阵营存活人数"></div>
   <div class="views" role="group" aria-label="回放视角"><button id="playerView" aria-pressed="true">玩家视角</button><button id="godView" aria-pressed="false">上帝视角</button></div></div>
 </header>
-<section id="table" aria-label="十二座圆桌"><div class="felt"></div>
- <div class="center"><div id="perspective"></div><div id="speaker"></div><div id="summary"></div></div><div id="seats"></div></section>
-<section class="caption" aria-label="当前字幕"><div class="caption-meta"><span id="captionSpeaker"></span><span id="channel"></span></div><p id="subtitle"></p></section>
+<nav class="days" id="days" aria-label="按天跳转"></nav>
+<section id="table" aria-label="十二名玩家">
+ <div class="column" id="seatsLeft"></div>
+ <div class="stage">
+  <div class="speaker-row"><div id="perspective"></div><div id="speaker"></div><div id="summary"></div></div>
+  <section class="caption" aria-label="当前字幕"><div class="caption-meta"><span id="captionSpeaker"></span><span id="channel"></span></div><p id="subtitle"></p></section>
+ </div>
+ <div class="column mirror" id="seatsRight"></div>
+</section>
 <div class="controls"><div class="transport"><button id="previous" aria-label="上一句">‹</button><button id="play">播放</button><button id="next" aria-label="下一句">›</button></div>
  <input id="progress" aria-label="当前视角播放进度" type="range" min="0" step="0.001" value="0"><span id="time"></span>
  <select id="speed" aria-label="播放速度"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
-<div class="notice">玩家视角只播放公开内容，身份在终局揭晓 <span id="error" role="alert"></span></div>
+<div class="notice">玩家视角只播放公开内容，身份与模型在终局揭晓；上帝视角始终显示身份与模型 <span id="error" role="alert"></span></div>
 </main>
 <audio id="audio" preload="none"></audio>
 <script>
@@ -93,15 +124,24 @@ const all=DATA.entries, publicEntries=all.filter(e=>e.channel==='public');
 const audio=$('audio');
 let mode='player', position=0, current=null;
 const CAMP={'狼人':'var(--wolf)','村民':'var(--villager)','预言家':'var(--god)','女巫':'var(--god)','猎人':'var(--god)','守卫':'var(--god)'};
+// How a player went out. Night causes stay private in the player view: a dawn report names the dead, not the weapon.
+const CAUSE={knife:'刀杀',poison:'毒杀',exile:'放逐',shot:'枪杀'};
+const PUBLIC_CAUSE={knife:'夜晚出局',poison:'夜晚出局',exile:'放逐',shot:'枪杀'};
+// A stable color per model provider, so the same provider looks the same in every seat and game.
+const PALETTE=['#5b6ee1','#e0663d','#2f9e78','#c2489a','#d9a21b','#3a8fd0','#8a5cd6','#c94c4c'];
+function providerColor(p){const key=p.provider!=='未知'?p.provider:p.model;let h=0;for(const ch of key)h=(h*31+ch.codePointAt(0))>>>0;return PALETTE[h%PALETTE.length]}
 const nodes=new Map();
 for(const [i,p] of DATA.players.entries()){
- const angle=(i*30-90)*Math.PI/180, seat=document.createElement('div');seat.className='seat';seat.dataset.player=p.id;
- seat.style.left=`${50+40*Math.cos(angle)}%`;seat.style.top=`${50+37*Math.sin(angle)}%`;
- const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=p.number;
+ const seat=document.createElement('div');seat.className='seat';seat.dataset.player=p.id;
+ const num=document.createElement('div');num.className='num';num.textContent=p.number;
+ const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=[...(p.model||'?')][0].toUpperCase();avatar.style.setProperty('--provider',providerColor(p));
+ const who=document.createElement('div');who.className='who';
  const label=document.createElement('div');label.className='seat-name';
- const role=document.createElement('div');role.className='role';
  const model=document.createElement('div');model.className='model';
- seat.append(avatar,label,role,model);$('seats').append(seat);nodes.set(p.id,{seat,avatar,label,role,model});
+ const role=document.createElement('div');role.className='role';
+ who.append(label,model,role);
+ const marks=document.createElement('div');marks.className='marks';
+ seat.append(num,avatar,who,marks);$(i<6?'seatsLeft':'seatsRight').append(seat);nodes.set(p.id,{seat,avatar,label,role,model,marks});
 }
 $('edition').textContent=DATA.game_id.toUpperCase()+' · 12人预女猎守';
 function list(){return mode==='god'?all:publicEntries}
@@ -113,6 +153,20 @@ function clock(t){return `${Math.floor(t/60).toString().padStart(2,'0')}:${Math.
 function sourceTime(){const e=entryAt(position);return e.start+Math.min(position-start(e),e.end-e.start)}
 function channelOf(e){return e.channel==='public'?['公开','#8b93a8']:e.channel==='wolves'?['狼队夜聊','var(--wolf)']:[`${Number(e.channel.split(':p')[1])}号私聊`,'var(--private)']}
 function tag(text,color,solid){const t=document.createElement('span');t.className='tag'+(solid?' solid':'');t.style.setProperty('--c',color);t.textContent=text;return t}
+function mark(cls,text,title){const m=document.createElement('span');m.className='mark '+cls;m.textContent=text;if(title)m.title=title;return m}
+/* Days in this view and where each starts, so the track shows how long each day ran. */
+function days(){
+ const out=[];for(const e of list()){const key=e.state.winner?'end':e.day;if(!out.length||out.at(-1).key!==key)out.push({key,start:start(e),label:e.state.winner?'终局':`第${e.day}天`});}
+ out.forEach((d,i)=>d.end=i+1<out.length?out[i+1].start:duration());return out;
+}
+let dayMode=null, dayList=[];
+function renderDays(){
+ if(dayMode!==mode){dayMode=mode;dayList=days();
+  $('days').replaceChildren(...dayList.map(d=>{const b=document.createElement('button');b.textContent=d.label;b.style.setProperty('--w',Math.max(.02,(d.end-d.start)/duration()));b.onclick=()=>seek(d.start);return b}));
+  const m=document.createElement('span');m.className='marker';$('days').append(m);}
+ $('days').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(dayList[i].start<=position+1e-7&&position<dayList[i].end-1e-7||(i===dayList.length-1&&position>=dayList[i].start))));
+ $('days').querySelector('.marker').style.left=`calc(${(position/Math.max(.001,duration()))*100}% - 1px)`;
+}
 function render(){
  const e=entryAt(position), reveal=mode==='god'||Boolean(e.state.winner);
  if(current!==e||$('perspective').dataset.mode!==mode){
@@ -133,6 +187,7 @@ function render(){
   }else{
    $('speaker').textContent=name;$('speaker').style.fontSize='';
    if(e.speaker!=='narrator')$('summary').append(tag(player?(reveal?player.role:'身份未公开'):'上帝',color));
+   if(player&&mode==='god')$('summary').append(tag(player.model_label,'var(--muted)'));
    $('summary').append(tag(channel,channelColor,e.channel!=='public'));
   }
   $('captionSpeaker').textContent=name;$('subtitle').textContent=e.text;
@@ -140,22 +195,25 @@ function render(){
   document.querySelector('.caption').dataset.speaker=e.speaker;
   document.querySelector('.caption').style.setProperty('--accent',e.channel==='public'?color:channelColor);
   const alive=DATA.players.filter(p=>e.state.alive.includes(p.id));
-  $('camps').replaceChildren(...(reveal?[['狼',alive.filter(p=>p.role==='狼人').length,'var(--wolf)'],['神',alive.filter(p=>p.role!=='狼人'&&p.role!=='村民').length,'var(--god)'],['民',alive.filter(p=>p.role==='村民').length,'var(--villager)']]:[['存活',alive.length,'var(--muted)']])
+  $('camps').replaceChildren(...(reveal?[['狼',alive.filter(p=>p.role==='狼人').length,'var(--wolf)'],['神',alive.filter(p=>p.role!=='狼人'&&p.role!=='村民').length,'var(--god)'],['民',alive.filter(p=>p.role==='村民').length,'var(--villager)']]:[['存活',alive.length,'var(--ink)']])
    .map(([k,n,c])=>{const s=document.createElement('span');s.className='camp';s.style.color=c;s.textContent=`${k} ${n}`;return s}));
   for(const p of DATA.players){
-   const n=nodes.get(p.id), dead=!e.state.alive.includes(p.id);
+   const n=nodes.get(p.id), dead=!e.state.alive.includes(p.id), cause=(e.state.deaths||{})[p.id];
    n.seat.classList.toggle('active',e.speaker===p.id);n.seat.classList.toggle('dead',dead);
    n.seat.style.setProperty('--c',reveal?CAMP[p.role]:'#8b93a8');
-   n.label.textContent=p.number+' 号'+(dead?' · 出局':'');n.role.textContent=reveal?p.role:'身份未公开';
-   n.model.textContent=e.state.winner?p.model_label:'';
-   n.avatar.querySelector('.badge')?.remove();n.avatar.querySelector('.race')?.remove();
-   if(e.state.candidates?.includes(p.id)){const race=document.createElement('span');race.className='race';race.textContent='警上';race.title='参与警长竞选';n.avatar.append(race)}
-   if(e.state.sheriff===p.id){const badge=document.createElement('span');badge.className='badge';badge.textContent='警';badge.title='警长';n.avatar.append(badge)}
+   n.label.textContent=p.number+' 号';n.role.textContent=reveal?p.role:'身份未公开';
+   // Models are part of what the god view shows; the player view reveals them with the roles at the end.
+   n.model.textContent=mode==='god'||e.state.winner?p.model_label:'';
+   n.marks.replaceChildren();
+   if(e.state.sheriff===p.id)n.marks.append(mark('badge','警徽','警长'));
+   if(e.state.candidates?.includes(p.id))n.marks.append(mark('race','警上','参与警长竞选'));
+   if(dead)n.marks.append(mark('cause',(mode==='god'?CAUSE:PUBLIC_CAUSE)[cause]||'出局','出局'));
   }
  }
  // Long speeches scroll along with the audio so the part being read stays in view.
  const caption=document.querySelector('.caption'), spoken=(position-start(e))/Math.max(.001,(e.voice_end??e.end)-e.start);
  caption.scrollTop=Math.max(0,Math.min(1,spoken))*(caption.scrollHeight-caption.clientHeight);
+ renderDays();
  $('progress').max=duration();$('progress').value=position;
  $('time').textContent=`${clock(position)} / ${clock(duration())}`;
  $('playerView').setAttribute('aria-pressed',String(mode==='player'));
@@ -190,7 +248,9 @@ function tick(){if(!audio.paused){position=Math.min(audio.currentTime,duration()
 window.replay={seekSource(t,view=mode){audio.pause();if(view!==mode)setMode(view,t);else{const e=list().find(e=>e.end>t+1e-7)||list().at(-1);seek(start(e)+Math.max(0,Math.min(t-e.start,e.end-e.start)))}return current.id},
  inspect(){return {id:current.id,mode,position,sourceTime:sourceTime(),duration:duration(),channel:current.channel,phase:$('phase').textContent,subtitle:$('subtitle').textContent,speaker:current.speaker,
  active:[...document.querySelectorAll('.seat.active')].map(n=>n.dataset.player),dead:[...document.querySelectorAll('.seat.dead')].map(n=>n.dataset.player),
- sheriff:[...document.querySelectorAll('.badge')].map(n=>n.closest('.seat').dataset.player),candidates:[...document.querySelectorAll('.race')].map(n=>n.closest('.seat').dataset.player),roles:[...nodes.values()].map(n=>n.role.textContent),models:[...nodes.values()].map(n=>n.model.textContent),audio:audio.getAttribute('src'),
+ sheriff:[...document.querySelectorAll('.badge')].map(n=>n.closest('.seat').dataset.player),candidates:[...document.querySelectorAll('.race')].map(n=>n.closest('.seat').dataset.player),
+ roles:[...nodes.values()].map(n=>n.role.textContent),models:[...nodes.values()].map(n=>n.model.textContent),causes:[...nodes.values()].map(n=>n.seat.querySelector('.cause')?.textContent||''),
+ audio:audio.getAttribute('src'),
  subtitleFits:(c=>c.scrollHeight<=c.clientHeight||getComputedStyle(c).overflowY==='auto')(document.querySelector('.caption')),bodyText:document.body.innerText}}};
 setMode('player',0);requestAnimationFrame(tick);
 </script>
