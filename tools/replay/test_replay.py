@@ -101,6 +101,11 @@ class ReplayTests(unittest.TestCase):
                 for seat in seats:
                     self.assertIn(seat, b[before]['state']['alive'])
                     self.assertNotIn(seat, b[after]['state']['alive'])
+                    self.assertNotIn(seat, b[before]['state']['deaths'])
+                    self.assertIn(b[after]['state']['deaths'][seat], ('knife', 'poison', 'exile', 'shot'))
+        # Every line knows how each dead player went out, and only the dead.
+        for e in self.data['entries']:
+            self.assertEqual(sorted(e['state']['deaths']), sorted({p['id'] for p in self.data['players']} - set(e['state']['alive'])))
         for before, after, old, new in sample['sheriff']:
             with self.subTest(badge=after):
                 self.assertEqual(b[before]['state']['sheriff'], old)
@@ -169,7 +174,8 @@ class ReplayTests(unittest.TestCase):
                     self.assertEqual(seat['dead'], player['id'] not in e['state']['alive'])
                     self.assertEqual(seat['sheriff'], e['state']['sheriff'] == player['id'])
                     self.assertEqual(seat['candidate'], player['id'] in e['state']['candidates'])
-                    self.assertEqual(seat['model'], player['model_label'] if e['state']['winner'] else '')
+                    self.assertEqual(seat['model'], player['model_label'])
+                    self.assertEqual(bool(seat['cause']), seat['dead'])
             if i: self.assertEqual(frames[i-1]['end'], frame['start'])
         self.assertGreaterEqual(frames[-1]['end'], self.data['duration'])
 
@@ -207,7 +213,9 @@ class ReplayTests(unittest.TestCase):
                     self.assertEqual(seat['sheriff'], e['state']['sheriff'] == player['id'])
                     self.assertEqual(seat['candidate'], player['id'] in e['state']['candidates'])
                     self.assertEqual(seat['role'], player['role'])
-                    self.assertEqual(bool(seat['model']), bool(e['state']['winner']))
+                    # The video is the god view: models are shown from the start.
+                    self.assertEqual(seat['model'], player['model_label'])
+                    self.assertEqual(bool(seat['cause']), seat['dead'])
 
     def test_decoded_video_rejects_stale_subtitle(self):
         from render import cues, render_frame
