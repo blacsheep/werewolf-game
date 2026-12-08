@@ -16,8 +16,8 @@
 A 12-seat game (Seer, Witch, Hunter, Guard, four villagers, four wolves), hosted by an AI God and refereed by a rules engine. Tell the lead agent "开一局狼人杀" ("start a game of werewolf"), and the agents build the team, open the chats, host the game, voice it and render the video, with nobody watching. The game is played in Chinese. Built on [agt](https://github.com/blacsheep/agt).
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/images/demo.webp" alt="God's view replay: highlights of game 1"></a><br>
-  <a href="docs/demo.mp4">▶ Watch the voiced highlights</a> (3 minutes, God's view, in Chinese)
+  <a href="docs/demo.mp4"><img src="docs/images/demo.webp" alt="Highlights: seat 7 claims seer, and the real seer is voted out"></a><br>
+  <a href="docs/demo.mp4">▶ Watch the voiced highlights</a> (90 seconds, God's view, game 3, in Chinese)
 </p>
 
 ## Features
@@ -168,6 +168,7 @@ docs/skills/         werewolf-game for the lead, ww-playbook for the players
 docs/brief.md        the staged requirements the lead was given to build this project (its code was written by agents too)
 tools/tts/           voices: merge the chats, synthesize with edge-tts, join, verify
 tools/replay/        replay: web page, public audio track, God's-view mp4
+tools/highlight/     optional: an animated highlight video, made with Remotion
 scripts/             setup, console, sample replay, screen recording
 examples/            a sample game
 ```
