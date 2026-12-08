@@ -16,8 +16,8 @@
 12 人预女猎守，由 AI 上帝主持，规则引擎裁决。你对 lead 说一句「开一局狼人杀」，组队、建群、主持、配音和出视频都由 agent 完成，中途不用人盯。项目基于 [agt](https://github.com/blacsheep/agt)。
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/images/demo.webp" alt="上帝视角回放：第 1 局精华"></a><br>
-  <a href="docs/demo.mp4">▶ 观看带语音的精华剪辑</a>（3 分钟，上帝视角）
+  <a href="docs/demo.mp4"><img src="docs/images/demo.webp" alt="精华剪辑：七号悍跳预言家，真预言家被放逐"></a><br>
+  <a href="docs/demo.mp4">▶ 观看带语音的精华剪辑</a>（90 秒，上帝视角，第 3 局）
 </p>
 
 ## 特点
@@ -168,6 +168,7 @@ docs/skills/         lead 用的 werewolf-game，玩家用的 ww-playbook
 docs/brief.md        从零搭建本项目时分阶段发给 lead 的需求（项目代码也由 agent 写成）
 tools/tts/           配音：整理发言、edge-tts 合成、拼接、核验
 tools/replay/        回放：网页、公开音轨、上帝视角 mp4
+tools/highlight/     可选：用 Remotion 剪带动画的精华视频
 scripts/             初始化、控制台、示例回放、录屏
 examples/            示例对局
 ```
